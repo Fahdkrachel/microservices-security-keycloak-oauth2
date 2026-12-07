@@ -1,10 +1,10 @@
-package net.youssfi.inventoryservice;
+package com.krachel.orderservice;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class InventoryServiceApplicationTests {
+class OrderServiceApplicationTests {
 
     @Test
     void contextLoads() {

@@ -1,0 +1,13 @@
+# Java / Maven
+**/target/
+
+# Angular / Node
+**/node_modules/
+**/dist/
+.angular/
+
+# IDE and OS files
+.idea/
+.vscode/*.log
+.DS_Store
+Thumbs.db
