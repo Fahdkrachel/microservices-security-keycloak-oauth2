@@ -329,28 +329,49 @@ La réponse est **200 OK** et contient un `access_token` au nom du compte de ser
 
 # Application e-commerce sécurisée
 
-Le dépôt contient aussi une application de démonstration composée de deux services Spring Boot et d’un client Angular :
+Le dépôt contient aussi une application e-commerce de démonstration composée de deux services Spring Boot et d’un client Angular. Le code Java (services et tests) utilise l’espace de noms `com.krachel`.
 
-- `inventory-service` expose le catalogue sur le port `8087` ;
-- `order-service` expose les commandes sur le port `8088` et interroge le service d’inventaire ;
-- `ecom-app-angular` fournit l’interface web sur le port `4200`.
+| Module | Rôle | Adresse locale |
+|---|---|---|
+| `inventory-service` | Catalogue produits, données de démonstration et API REST | `http://localhost:8087` |
+| `order-service` | Commandes et lignes de commande ; récupère les détails produits via OpenFeign | `http://localhost:8088` |
+| `ecom-app-angular` | Interface web Angular avec connexion Keycloak | `http://localhost:4200` |
 
-Les packages Java de ces services utilisent l’espace de noms `com.krachel`. Les deux services peuvent être compilés depuis la racine avec Maven :
+### API disponibles
+
+Les endpoints métier exposés par les services sont :
+
+| Méthode | Endpoint | Service | Description |
+|---|---|---|---|
+| `GET` | `/api/products` | Inventaire | Liste les produits |
+| `GET` | `/api/products/{id}` | Inventaire | Récupère un produit par identifiant |
+| `GET` | `/api/auth` | Inventaire | Renvoie les informations d’authentification |
+| `GET` | `/api/orders` | Commandes | Liste les commandes avec leurs produits |
+| `GET` | `/api/orders/{id}` | Commandes | Récupère une commande par identifiant |
+
+Les routes Angular associent le rôle `ADMIN` à la page des produits et le rôle `USER` aux pages clients et commandes. Côté services, les endpoints exigent un jeton JWT valide. Les données de démonstration sont stockées dans des bases H2 en mémoire et sont recréées au redémarrage.
+
+### Compilation et démarrage
+
+La racine contient un Maven reactor qui regroupe les deux services. Depuis la racine du dépôt, compiler les modules avec :
 
 ```bash
 mvn clean package
 ```
 
-Pour les lancer dans des terminaux séparés :
+Lancer chaque service dans un terminal distinct :
 
 ```bash
 mvn -pl inventory-service spring-boot:run
+```
+
+```bash
 mvn -pl order-service spring-boot:run
 ```
 
-Démarrer ensuite Keycloak sur `http://localhost:8080`, puis créer/configurer le realm `bdcc-realm` et le client Angular `ecom-client-ang`. L’application attend les rôles de realm `ADMIN` et `USER`. Les services valident les JWT avec le realm `bdcc-realm`. Aucun export de realm Keycloak n’est fourni dans le dépôt.
+Démarrer également Keycloak sur `http://localhost:8080`, puis créer le realm `bdcc-realm`, le client Angular `ecom-client-ang` et les rôles de realm `ADMIN` et `USER`. Les services utilisent ce realm pour valider les JWT. Aucun export de configuration Keycloak n’est inclus dans le dépôt.
 
-Dans un autre terminal, lancer Angular :
+Enfin, installer les dépendances et démarrer Angular :
 
 ```bash
 cd ecom-app-angular
@@ -358,4 +379,4 @@ npm install
 npm start
 ```
 
-Le README historique ci-dessus décrit une configuration Keycloak distincte (`my-realm` et `spring-app`) destinée aux exemples Postman. Pour l’application e-commerce, utiliser les valeurs `bdcc-realm` et `ecom-client-ang` indiquées dans cette section.
+Le guide Keycloak plus haut dans ce README décrit une configuration distincte (`my-realm` et `spring-app`) pour les exemples Postman. Pour l’application e-commerce, utiliser `bdcc-realm` et `ecom-client-ang`.
