@@ -324,3 +324,38 @@ La réponse est **200 OK** et contient un `access_token` au nom du compte de ser
 | Token endpoint | `http://localhost:8080/realms/my-realm/protocol/openid-connect/token` |
 | Configuration OpenID | `http://localhost:8080/realms/my-realm/.well-known/openid-configuration` |
 
+
+---
+
+# Application e-commerce sécurisée
+
+Le dépôt contient aussi une application de démonstration composée de deux services Spring Boot et d’un client Angular :
+
+- `inventory-service` expose le catalogue sur le port `8087` ;
+- `order-service` expose les commandes sur le port `8088` et interroge le service d’inventaire ;
+- `ecom-app-angular` fournit l’interface web sur le port `4200`.
+
+Les packages Java de ces services utilisent l’espace de noms `com.krachel`. Les deux services peuvent être compilés depuis la racine avec Maven :
+
+```bash
+mvn clean package
+```
+
+Pour les lancer dans des terminaux séparés :
+
+```bash
+mvn -pl inventory-service spring-boot:run
+mvn -pl order-service spring-boot:run
+```
+
+Démarrer ensuite Keycloak sur `http://localhost:8080`, puis créer/configurer le realm `bdcc-realm` et le client Angular `ecom-client-ang`. L’application attend les rôles de realm `ADMIN` et `USER`. Les services valident les JWT avec le realm `bdcc-realm`. Aucun export de realm Keycloak n’est fourni dans le dépôt.
+
+Dans un autre terminal, lancer Angular :
+
+```bash
+cd ecom-app-angular
+npm install
+npm start
+```
+
+Le README historique ci-dessus décrit une configuration Keycloak distincte (`my-realm` et `spring-app`) destinée aux exemples Postman. Pour l’application e-commerce, utiliser les valeurs `bdcc-realm` et `ecom-client-ang` indiquées dans cette section.
